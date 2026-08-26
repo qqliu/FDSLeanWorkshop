@@ -1,108 +1,54 @@
-# Presenter-only Lean execution demo
+# Lean Demo Examples
 
-This four-minute demonstration has one purpose: show how a prepared Lean file is run and how Lean reports its results. The audience watches the presenter; participants do not install Lean, open a terminal, or edit the file.
+This folder contains three small Lean programs. Each program defines a theorem,
+asks Lean to check its proof, and prints information about the result.
 
-## Before the workshop
+| File | What it demonstrates |
+| --- | --- |
+| `RunLeanDemo.lean` | Calculates `twice 21` and proves that the answer is `42`. |
+| `RunLeanDemoAxiom.lean` | Proves the law of excluded middle using classical logic and shows which axioms the proof uses. |
+| `RunLeanDemoGeneral.lean` | Proves that `n + n = 2 * n` for every natural number `n`. |
 
-1. Install Lean with the [official installer](https://lean-lang.org/install/):
+## 1. Install Lean
 
-   ```sh
-   curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
-   ```
+Lean is installed through a tool called `elan`. On macOS or Linux, run:
 
-   This installs `elan` (the Lean version manager) into `~/.elan/bin` and adds it
-   to the shell profile. Open a **new** terminal afterwards so `lake` and `lean`
-   are on the PATH. No global toolchain is needed: the project pins Lean 4.33.0
-   in `lean-toolchain`, and `elan` selects it automatically whenever a command
-   runs from this directory.
-2. From the repository root, run:
+```sh
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh
+```
 
-   ```sh
-   cd LeanWorkshop/PresenterDemo
-   lake env lean RunLeanDemo.lean
-   ```
+For Windows and other installation options, follow the
+[official Lean installation guide](https://lean-lang.org/install/).
 
-3. Run the command once before the session: the first run downloads the pinned
-   Lean 4.33.0 toolchain (a few hundred MB, a few minutes); every later run
-   starts instantly from the cache and finishes in about a second.
-4. If a shell does not pick up the PATH change, the fully qualified form works
-   from this directory: `~/.elan/bin/lake env ~/.elan/bin/lean RunLeanDemo.lean`.
-5. Increase the editor and terminal font sizes, close unrelated windows, and keep this README open as a fallback.
+After installation, close and reopen your terminal. You can check that Lean is
+available by running:
 
-### What gets installed (no packages required)
+```sh
+lake --version
+```
 
-This project deliberately has **no package dependencies**: `lake-manifest.json`
-records an empty package list, and the demo file imports nothing — `Nat`,
-`#eval`, and `rfl` are all part of core Lean. There is nothing to `lake update`
-or fetch. The complete installation is:
+This project selects the correct Lean version automatically. You do not need to
+install any extra Lean packages.
 
-- **`elan`** (step 1) — the Lean version manager, the only tool installed by hand.
-- **Lean 4.33.0** — compiler, `lake`, and the core library, downloaded
-  automatically by `elan` on the first run inside this directory because
-  `lean-toolchain` pins it.
+## 2. Open this folder in a terminal
 
-The three project files and their roles:
+Change to the folder that contains this README. For example:
 
-| File | Role |
-|---|---|
-| `lean-toolchain` | Pins the exact Lean version (`leanprover/lean4:v4.33.0`) so every machine runs the same checker. |
-| `lakefile.toml` | Declares the project (name, one library target `RunLeanDemo`). |
-| `lake-manifest.json` | The dependency lockfile — empty here; it would list packages such as Mathlib if the project used any. |
+```sh
+cd path/to/FDSQEDBenchExample
+```
 
-If a future version of the demo ever adds a dependency to `lakefile.toml`, run
-`lake update` once from this directory to fetch it into `.lake/packages`.
-Today's demo never needs that.
+Run all commands below from this folder.
 
-## The demo file, line by line
+## 3. Run the demos
 
-`RunLeanDemo.lean` contains one definition, one theorem, and three diagnostic
-commands. Everything else is comment.
+Run the basic calculation and proof:
 
-- `/- ... -/` — a block comment. Lean ignores it; it records the run command
-  for the presenter.
-- `def twice (n : Nat) : Nat := n + n` — records the function `twice`.
-  `(n : Nat)` declares one argument, a natural number; the second `: Nat` is
-  the return type; the body after `:=` computes `n + n`. Nothing is proved
-  here — a definition is only recorded.
-- `#eval twice 21` — asks Lean to *compute* a closed expression and print the
-  value: `42`. Evaluation is computation, not proof.
-- `theorem twice_twenty_one : twice 21 = 42 := by rfl` — the formal contract
-  is everything between `:` and `:=`, the proposition `twice 21 = 42`. `by`
-  enters tactic mode, and the single tactic `rfl` (reflexivity) succeeds
-  because both sides reduce to the same value by unfolding the definition:
-  `twice 21` → `21 + 21` → `42`. If they did not reduce to the same value,
-  Lean would report an error on this line and record nothing.
-- `#check twice_twenty_one` — prints the type of the recorded theorem:
-  `twice_twenty_one : twice 21 = 42`. This is what confirms *which*
-  proposition was actually proved — read it aloud as the statement gate.
-- `#print axioms twice_twenty_one` — prints every axiom the proof depends on.
-  Here the report is `'twice_twenty_one' does not depend on any axioms`: the
-  kernel checked the proof from definitions alone, without even the classical
-  axioms (e.g. `Classical.choice`) that many library proofs use.
+```sh
+lake env lean RunLeanDemo.lean
+```
 
-The `#eval`, `#check`, and `#print` lines are diagnostic commands, not part of
-the mathematics; they are what produce the three lines of terminal output.
-
-## Live sequence
-
-1. Open `RunLeanDemo.lean`. State that no code will be written or edited during the demonstration.
-2. Point to the four operations in the file:
-   - `def` records the function `twice`.
-   - `#eval twice 21` evaluates a closed expression.
-   - `theorem ... := by rfl` asks Lean to check a proof of an exact proposition.
-   - `#check` and `#print axioms` inspect the recorded theorem and its dependencies.
-3. In a terminal already positioned in `LeanWorkshop/PresenterDemo`, run:
-
-   ```sh
-   lake env lean RunLeanDemo.lean
-   ```
-
-4. Read the three relevant results aloud: the evaluated value is `42`; Lean records the theorem with type `twice 21 = 42`; the axiom report contains no additional axioms.
-5. Close with the boundary: this run establishes that Lean accepted this formal file in the pinned environment. It does not establish that a separate English statement was translated correctly.
-
-## Expected evidence
-
-Lean's exact spacing may vary, but the output should report these facts:
+Expected output:
 
 ```text
 42
@@ -110,4 +56,53 @@ twice_twenty_one : twice 21 = 42
 'twice_twenty_one' does not depend on any axioms
 ```
 
-If the live terminal fails, show these three expected results and continue. Do not turn the session into an installation or debugging exercise.
+Run the classical-logic example:
+
+```sh
+lake env lean RunLeanDemoAxiom.lean
+```
+
+Expected output:
+
+```text
+excluded_middle_example (P : Prop) : P ∨ ¬P
+'excluded_middle_example' depends on axioms: [propext, choice, Quot.sound]
+```
+
+The listed axiom dependencies are expected; they do not mean the demo failed.
+
+Run the proof that works for every natural number:
+
+```sh
+lake env lean RunLeanDemoGeneral.lean
+```
+
+Expected output:
+
+```text
+add_self_eq_two_mul (n : Nat) : n + n = 2 * n
+'add_self_eq_two_mul' does not depend on any axioms
+```
+
+If Lean prints the expected output without an error, it accepted the proof.
+
+## What the output means
+
+- `#eval` asks Lean to calculate a value.
+- `#check` shows the exact statement Lean checked.
+- `#print axioms` shows whether the proof depends on any axioms.
+
+The first run may take a few minutes because `elan` must download the Lean
+version listed in `lean-toolchain`. Later runs use the downloaded copy.
+
+## Troubleshooting
+
+If your terminal says `lake: command not found`, close and reopen the terminal,
+then try again. On macOS or Linux, you can also load `elan` into the current
+terminal with:
+
+```sh
+source "$HOME/.elan/env"
+```
+
+Make sure you run the demo commands from the folder containing `lean-toolchain`.

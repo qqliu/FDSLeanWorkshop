@@ -1,0 +1,6 @@
+name = "lean_workshop_presenter_demo"
+version = "0.1.0"
+defaultTargets = ["RunLeanDemo"]
+
+[[lean_lib]]
+name = "RunLeanDemo"
